@@ -144,6 +144,8 @@
         <!--  This is a placeholder for the architecture of the image that we will need from input
          and the input will come in mvn command from semaphore.yml file -->
         <docker.file>Dockerfile.ubi9</docker.file>
+        <!-- CPCG-954: fixes CVE-2026-102554 in com.google.guava:guava. Remove when the parent manages com.google.guava:guava >= 33.7.2-jre. -->
+        <guava.version>33.7.2-jre</guava.version>
 
         <!-- ============================================================ -->
         <!-- AUTOMATED VERSION UPDATE PROPERTY NAMING CONVENTIONS         -->
