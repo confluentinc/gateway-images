@@ -156,7 +156,7 @@
         -->
 
         <!-- Base Image Versions -->
-        <ubi9-minimal.image.version>9.9-1796753429</ubi9-minimal.image.version>
+        <ubi9-minimal.image.version>9.9-1796838022</ubi9-minimal.image.version>
 
         <!-- OS Package Versions -->
         <ubi9-minimal.temurin-21-jdk.version>21.0.13.1.0.2</ubi9-minimal.temurin-21-jdk.version>
