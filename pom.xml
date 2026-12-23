@@ -182,7 +182,7 @@
         <app.gid>1000</app.gid>
 
         <!-- Base Image Versions -->
-        <ubi9.image.version>9.9-1797914121</ubi9.image.version>
+        <ubi9.image.version>9.9-1798025677</ubi9.image.version>
         <ubi9-micro.image.version>9.9-1797409667</ubi9-micro.image.version>
 
         <!-- OS Package Versions -->
