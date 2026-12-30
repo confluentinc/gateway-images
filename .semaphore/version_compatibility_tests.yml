@@ -84,4 +84,5 @@ blocks:
             - rc=0
             - ./ci-report.sh standard "Gateway Version Compatibility Tests" "${S3_FOLDER}" || rc=1
             - ./ci-report.sh tbm "Gateway TBM Compatibility Tests" "${S3_FOLDER}-tbm" || rc=1
-            - exit $rc
+            # Fail the job without `exit`, which ends the job shell and Semaphore counts as a failure.
+            - test "$rc" -eq 0
