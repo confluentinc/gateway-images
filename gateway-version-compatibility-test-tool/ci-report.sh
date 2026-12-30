@@ -113,11 +113,9 @@ elif [[ "$SETUP_FAILED_TESTS" -gt 0 ]]; then
 else
     COLOR="good" STATUS="✅ PASSED"
 fi
-MENTION=""
-[[ "$COLOR" == "good" ]] || MENTION="$SLACK_ONCALL_MENTION"
 
 if [[ -n "${SLACK_WEBHOOK_URL:-}" ]]; then
-    jq -n --arg mention "$MENTION" --arg color "$COLOR" --arg title "${TITLE} ${STATUS}" \
+    jq -n --arg mention "$SLACK_ONCALL_MENTION" --arg color "$COLOR" --arg title "${TITLE} ${STATUS}" \
         --arg text "Branch: ${SEMAPHORE_GIT_BRANCH:-}
 Commit: ${SEMAPHORE_GIT_SHA:0:7}
 
