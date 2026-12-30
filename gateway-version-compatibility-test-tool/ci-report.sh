@@ -7,10 +7,13 @@
 #
 #   ./ci-report.sh <suite: standard|tbm> <title> <s3 folder>
 #
-# Env: RESULTS_TIMESTAMP, S3_BUCKET, GW_VERSION, SLACK_WEBHOOK_URL (optional), and Semaphore's.
+# Env: RESULTS_TIMESTAMP, S3_BUCKET, GW_VERSION, SLACK_WEBHOOK_URL (optional), SLACK_ONCALL_MENTION
+# (optional, default @gateway-oncall-team; empty disables it), and Semaphore's.
 set -uo pipefail
 
 SUITE="$1" TITLE="$2" S3_FOLDER="$3"
+# Webhook messages notify a user group only by its ID.
+SLACK_ONCALL_MENTION="${SLACK_ONCALL_MENTION-<!subteam^S09V58YA526>}"
 RESULTS_S3_PATH="s3://${S3_BUCKET}/${S3_FOLDER}/${GW_VERSION}/${RESULTS_TIMESTAMP}"
 PULLED="ci-artifacts/${SUITE}"
 MERGED="compatibility-results/${SUITE}-${RESULTS_TIMESTAMP}"
@@ -110,9 +113,11 @@ elif [[ "$SETUP_FAILED_TESTS" -gt 0 ]]; then
 else
     COLOR="good" STATUS="✅ PASSED"
 fi
+MENTION=""
+[[ "$COLOR" == "good" ]] || MENTION="$SLACK_ONCALL_MENTION"
 
 if [[ -n "${SLACK_WEBHOOK_URL:-}" ]]; then
-    jq -n --arg color "$COLOR" --arg title "${TITLE} ${STATUS}" \
+    jq -n --arg mention "$MENTION" --arg color "$COLOR" --arg title "${TITLE} ${STATUS}" \
         --arg text "Branch: ${SEMAPHORE_GIT_BRANCH:-}
 Commit: ${SEMAPHORE_GIT_SHA:0:7}
 
@@ -124,7 +129,8 @@ $(cat test_summary.txt)
           username: "Semaphore CI", icon_emoji: ":gear:",
           attachments: [{color: $color, title: $title, text: $text, fields: [
             {title: "Results Location", value: $s3, short: false},
-            {title: "Workflow", value: $wf, short: true}]}]}' \
+            {title: "Workflow", value: $wf, short: true}]}]}
+          + (if $mention == "" then {} else {text: "\($mention) \($title)"} end)' \
       | curl -sS --connect-timeout 10 --max-time 30 -X POST -H 'Content-type: application/json' \
           --data @- "$SLACK_WEBHOOK_URL" || echo "⚠️ Slack notification failed"
     echo
